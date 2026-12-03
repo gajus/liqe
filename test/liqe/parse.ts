@@ -21,6 +21,18 @@ test('error describes offset', (t) => {
   t.is(error.column, 5);
 });
 
+test('a quoted string with escapes ends at its closing quote', (t) => {
+  const ast = parse('"a\\"b":"c\\u0041d"');
+
+  if (ast.type !== 'Tag' || ast.field.type !== 'Field') {
+    throw new Error('Expected a tag with a field.');
+  }
+
+  t.deepEqual(ast.field.location, { end: 6, start: 0 });
+  t.deepEqual(ast.expression.location, { end: 17, start: 7 });
+  t.deepEqual(ast.location, { end: 17, start: 0 });
+});
+
 test('a regex body ends at its closing slash', (t) => {
   // Read as the single regex /foo\/ bar/ before, which matched neither term the query names.
   t.throws(() => {

@@ -105,8 +105,11 @@ const grammar: Grammar = {
     },
     {
       name: 'dqstring',
-      postprocess: (data) => data[1].join(''),
-      symbols: [{ literal: '"' }, 'dqstring$ebnf$1', { literal: '"' }],
+      postprocess: (data, start) => ({
+        length: data[2] + 1 - start,
+        value: data[1].join(''),
+      }),
+      symbols: [{ literal: '"' }, 'dqstring$ebnf$1', 'dquote'],
     },
     { name: 'sqstring$ebnf$1', symbols: [] },
     {
@@ -116,8 +119,21 @@ const grammar: Grammar = {
     },
     {
       name: 'sqstring',
-      postprocess: (data) => data[1].join(''),
-      symbols: [{ literal: "'" }, 'sqstring$ebnf$1', { literal: "'" }],
+      postprocess: (data, start) => ({
+        length: data[2] + 1 - start,
+        value: data[1].join(''),
+      }),
+      symbols: [{ literal: "'" }, 'sqstring$ebnf$1', 'squote'],
+    },
+    {
+      name: 'dquote',
+      postprocess: (data, start) => start,
+      symbols: [{ literal: '"' }],
+    },
+    {
+      name: 'squote',
+      postprocess: (data, start) => start,
+      symbols: [{ literal: "'" }],
     },
     { name: 'dstrchar', postprocess: id, symbols: [/[^\n"\\]/] },
     {
@@ -505,8 +521,8 @@ const grammar: Grammar = {
     {
       name: 'field',
       postprocess: (data, start) => ({
-        location: { end: start + data[0].length + 2, start },
-        name: data[0],
+        location: { end: start + data[0].length, start },
+        name: data[0].value,
         quoted: true,
         quotes: 'single',
         type: 'LiteralExpression',
@@ -516,8 +532,8 @@ const grammar: Grammar = {
     {
       name: 'field',
       postprocess: (data, start) => ({
-        location: { end: start + data[0].length + 2, start },
-        name: data[0],
+        location: { end: start + data[0].length, start },
+        name: data[0].value,
         quoted: true,
         quotes: 'double',
         type: 'LiteralExpression',
@@ -590,11 +606,11 @@ const grammar: Grammar = {
       name: 'expression',
       postprocess: (data, start) => ({
         expression: {
-          location: { end: start + data.join('').length + 2, start },
+          location: { end: start + data[0].length, start },
           quoted: true,
           quotes: 'single',
           type: 'LiteralExpression',
-          value: data.join(''),
+          value: data[0].value,
         },
         type: 'Tag',
       }),
@@ -604,11 +620,11 @@ const grammar: Grammar = {
       name: 'expression',
       postprocess: (data, start) => ({
         expression: {
-          location: { end: start + data.join('').length + 2, start },
+          location: { end: start + data[0].length, start },
           quoted: true,
           quotes: 'double',
           type: 'LiteralExpression',
-          value: data.join(''),
+          value: data[0].value,
         },
         type: 'Tag',
       }),
@@ -673,8 +689,16 @@ const grammar: Grammar = {
       symbols: [{ literal: '}' }],
     },
     { name: 'range_value', postprocess: id, symbols: ['decimal'] },
-    { name: 'range_value', postprocess: id, symbols: ['dqstring'] },
-    { name: 'range_value', postprocess: id, symbols: ['sqstring'] },
+    {
+      name: 'range_value',
+      postprocess: (data) => data[0].value,
+      symbols: ['dqstring'],
+    },
+    {
+      name: 'range_value',
+      postprocess: (data) => data[0].value,
+      symbols: ['sqstring'],
+    },
     {
       name: 'comparison_operator$subexpression$1',
       symbols: [{ literal: ':' }],

@@ -101,6 +101,12 @@ test("'foo \\'bar\\'':baz", testQuery);
 
 test('bar:baz AND foo:"bar \\"baz\\""', testQuery);
 
+test('foo:"bar \\"baz\\"" AND qux', testQuery);
+
+test("foo:'bar \\'baz\\'' AND qux", testQuery);
+
+test('"C:\\\\dir" OR qux', testQuery);
+
 test('foo:"it\'s"', testQuery);
 
 test('foo:\'say "hi"\'', testQuery);
