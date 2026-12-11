@@ -145,19 +145,7 @@ const testField = <T extends Object>(
     for (const fieldName in row) {
       if (
         testValue(
-          {
-            ...ast,
-            field: {
-              location: {
-                end: -1,
-                start: -1,
-              },
-              name: fieldName,
-              quoted: true,
-              quotes: 'double',
-              type: 'Field',
-            },
-          },
+          ast,
           row[fieldName],
           resultFast,
           [...path, fieldName],
