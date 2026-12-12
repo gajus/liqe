@@ -134,7 +134,7 @@ name.first:foo
 
 # search using regex
 name:/foo/
-name:/foo/o
+name:/foo/i
 
 # search using wildcard
 name:foo*bar
