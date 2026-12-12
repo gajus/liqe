@@ -2,6 +2,7 @@
 
 import { SyntaxError } from '../../src/errors';
 import { parse } from '../../src/parse';
+import { type TagToken } from '../../src/types';
 import test from 'ava';
 
 const testQuery = (t, expectedAst) => {
@@ -129,7 +130,7 @@ test('foo', testQuery, {
     start: 0,
   },
   type: 'Tag',
-});
+} satisfies TagToken);
 
 test('foo123', testQuery, {
   expression: {

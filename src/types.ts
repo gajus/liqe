@@ -125,12 +125,19 @@ export type RegexExpressionToken = {
 
 export type TagToken = {
   expression: ExpressionToken;
-  field: FieldToken | ImplicitFieldToken;
   location: TokenLocation;
-  operator: ComparisonOperatorToken;
   test?: InternalTest;
   type: 'Tag';
-};
+} & (
+  | {
+      field: FieldToken;
+      operator: ComparisonOperatorToken;
+    }
+  | {
+      field: ImplicitFieldToken;
+      operator?: ComparisonOperatorToken;
+    }
+);
 
 export type TokenLocation = {
   end: number;
