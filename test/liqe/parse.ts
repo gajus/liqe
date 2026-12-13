@@ -2734,6 +2734,67 @@ test('(foo:bar OR baz:qux) OR quuz:corge', testQuery, {
   type: 'LogicalExpression',
 });
 
+test('foo AND(bar)', testQuery, {
+  left: {
+    expression: {
+      location: {
+        end: 3,
+        start: 0,
+      },
+      quoted: false,
+      type: 'LiteralExpression',
+      value: 'foo',
+    },
+    field: {
+      type: 'ImplicitField',
+    },
+    location: {
+      end: 3,
+      start: 0,
+    },
+    type: 'Tag',
+  },
+  location: {
+    end: 12,
+    start: 0,
+  },
+  operator: {
+    location: {
+      end: 7,
+      start: 4,
+    },
+    operator: 'AND',
+    type: 'BooleanOperator',
+  },
+  right: {
+    expression: {
+      expression: {
+        location: {
+          end: 11,
+          start: 8,
+        },
+        quoted: false,
+        type: 'LiteralExpression',
+        value: 'bar',
+      },
+      field: {
+        type: 'ImplicitField',
+      },
+      location: {
+        end: 11,
+        start: 8,
+      },
+      type: 'Tag',
+    },
+    location: {
+      end: 12,
+      start: 7,
+    },
+    type: 'ParenthesizedExpression',
+  },
+  type: 'LogicalExpression',
+});
+
 test('[1 TO 2]', testQuery, {
   expression: {
     location: {

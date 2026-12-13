@@ -355,7 +355,7 @@ const grammar: Grammar = {
       name: 'post_one_op_logical_expression',
       postprocess: (d) => ({
         expression: d[2],
-        location: { end: d[4].location + 1, start: d[0].location },
+        location: { end: d[4].location.start + 1, start: d[0].location.start },
         type: 'ParenthesizedExpression',
       }),
       symbols: [
