@@ -31,7 +31,12 @@ const serializeExpression = (expression: ExpressionToken) => {
   if (expression.type === 'RangeExpression') {
     const { max, maxInclusive, min, minInclusive } = expression.range;
 
-    return `${minInclusive ? '[' : '{'}${min} TO ${max}${maxInclusive ? ']' : '}'}`;
+    // The parser reads string bounds only when quoted. The AST does not keep the quote style.
+    const bound = (value: number | string) => {
+      return typeof value === 'string' ? quote(value, 'double') : value;
+    };
+
+    return `${minInclusive ? '[' : '{'}${bound(min)} TO ${bound(max)}${maxInclusive ? ']' : '}'}`;
   }
 
   if (expression.type === 'EmptyExpression') {

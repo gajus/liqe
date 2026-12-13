@@ -173,3 +173,11 @@ test('foo:[1 TO 2] bar:baz', testQuery);
 test('(foo:{1 TO 2})', testQuery);
 
 test('( [1 TO 2] OR {3 TO 4} )', testQuery);
+
+test('date:["2020-01-01" TO "2020-12-31"]', testQuery);
+
+test('date:{"2020-01-01" TO "2020-12-31"] AND foo', testQuery);
+
+test("date:['a' TO 'b'] (single quotes)", (t) => {
+  t.is(serialize(parse("date:['a' TO 'b']")), 'date:["a" TO "b"]');
+});
