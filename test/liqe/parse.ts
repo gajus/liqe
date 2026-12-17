@@ -2,6 +2,7 @@
 
 import { SyntaxError } from '../../src/errors';
 import { parse } from '../../src/parse';
+import { type TagToken } from '../../src/types';
 import test from 'ava';
 
 const testQuery = (t, expectedAst) => {
@@ -141,7 +142,7 @@ test('foo', testQuery, {
     start: 0,
   },
   type: 'Tag',
-});
+} satisfies TagToken);
 
 test('foo123', testQuery, {
   expression: {
@@ -987,6 +988,41 @@ test('foo:=123.4', testQuery, {
       start: 3,
     },
     operator: ':=',
+    type: 'ComparisonOperator',
+  },
+  type: 'Tag',
+});
+
+test('foo:1.50', testQuery, {
+  expression: {
+    location: {
+      end: 8,
+      start: 4,
+    },
+    quoted: false,
+    type: 'LiteralExpression',
+    value: 1.5,
+  },
+  field: {
+    location: {
+      end: 3,
+      start: 0,
+    },
+    name: 'foo',
+    path: ['foo'],
+    quoted: false,
+    type: 'Field',
+  },
+  location: {
+    end: 8,
+    start: 0,
+  },
+  operator: {
+    location: {
+      end: 4,
+      start: 3,
+    },
+    operator: ':',
     type: 'ComparisonOperator',
   },
   type: 'Tag',

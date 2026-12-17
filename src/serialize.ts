@@ -52,6 +52,10 @@ const serializeTag = (ast: LiqeQuery) => {
     return serializeExpression(expression);
   }
 
+  if (!operator) {
+    throw new Error('Expected a comparison operator for an explicit field.');
+  }
+
   const left = field.quoted ? quote(field.name, field.quotes) : field.name;
 
   const patEnd = ' '.repeat(expression.location.start - operator.location.end);
