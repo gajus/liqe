@@ -162,6 +162,10 @@ test('(foo:bar OR (baz:qux OR quuz:corge))', testQuery);
 
 test('((foo:bar OR baz:qux) OR quuz:corge)', testQuery);
 
+test('foo AND(bar) OR baz', testQuery);
+
+test('foo OR( bar ) baz', testQuery);
+
 test('[1 TO 2]', testQuery);
 
 test('{1 TO 2]', testQuery);
