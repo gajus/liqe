@@ -16,9 +16,12 @@ decimal -> "-":? [0-9]:+ ("." [0-9]:+):? {%
     (data[2] ? "."+data[2][1].join("") : "")
 %}
 
-# Double-quoted string
-dqstring -> "\"" dstrchar:* "\"" {% (data) => data[1].join('') %}
-sqstring -> "'"  sstrchar:* "'"  {% (data) => data[1].join('') %}
+# Quoted strings: `length` counts the source characters, quotes and escapes included.
+dqstring -> "\"" dstrchar:* dquote {% (data, start) => ({value: data[1].join(''), length: data[2] + 1 - start}) %}
+sqstring -> "'"  sstrchar:* squote {% (data, start) => ({value: data[1].join(''), length: data[2] + 1 - start}) %}
+
+dquote -> "\"" {% (data, start) => start %}
+squote -> "'" {% (data, start) => start %}
 
 dstrchar -> [^\\"\n] {% id %}
     | "\\" strescape {%
@@ -193,8 +196,8 @@ tag_expression ->
 
 field ->
     [_a-zA-Z$] [a-zA-Z\d_$.-]:* {% (data, start) => ({type: 'LiteralExpression', name: data[0] + data[1].join(''), quoted: false, location: {start, end: start + (data[0] + data[1].join('')).length}}) %}
-  | sqstring {% (data, start) => ({type: 'LiteralExpression', name: data[0], quoted: true, quotes: 'single', location: {start, end: start + data[0].length + 2}}) %}
-  | dqstring {% (data, start) => ({type: 'LiteralExpression', name: data[0], quoted: true, quotes: 'double', location: {start, end: start + data[0].length + 2}}) %}
+  | sqstring {% (data, start) => ({type: 'LiteralExpression', name: data[0].value, quoted: true, quotes: 'single', location: {start, end: start + data[0].length}}) %}
+  | dqstring {% (data, start) => ({type: 'LiteralExpression', name: data[0].value, quoted: true, quotes: 'double', location: {start, end: start + data[0].length}}) %}
 
 expression ->
     decimal {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data[0].length}, type: 'LiteralExpression', quoted: false, value: Number(data[0])}}) %}
@@ -232,8 +235,8 @@ expression ->
       },
     };
   } %}
-  | sqstring {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data.join('').length + 2}, type: 'LiteralExpression', quoted: true, quotes: 'single', value: data.join('')}}) %}
-  | dqstring {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data.join('').length + 2}, type: 'LiteralExpression', quoted: true, quotes: 'double', value: data.join('')}}) %}
+  | sqstring {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data[0].length}, type: 'LiteralExpression', quoted: true, quotes: 'single', value: data[0].value}}) %}
+  | dqstring {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data[0].length}, type: 'LiteralExpression', quoted: true, quotes: 'double', value: data[0].value}}) %}
 
 range ->
     range_open range_value " TO " range_value range_close {% (data) => {
@@ -268,8 +271,8 @@ range_close ->
 # canonically-ordered string ranges work. See https://github.com/gajus/liqe/issues/3
 range_value ->
     decimal  {% (data) => Number(data[0]) %}
-  | dqstring {% id %}
-  | sqstring {% id %}
+  | dqstring {% (data) => data[0].value %}
+  | sqstring {% (data) => data[0].value %}
 
 comparison_operator ->
     (
