@@ -206,6 +206,35 @@ test('name:costs*$5', testItems, ['e']);
 test('name:costs*5', testItems, ['e', 'f']);
 test('name:foo-b*', testItems, ['g']);
 
+// A regex that matches an empty string is a match.
+type Contact = {
+  aliases: string[];
+  id: string;
+  name: string;
+  profile: { bio: string };
+};
+
+const contacts: readonly Contact[] = [
+  { aliases: ['al'], id: 'a', name: '', profile: { bio: 'foo' } },
+  { aliases: ['bo', ''], id: 'b', name: 'bob', profile: { bio: 'bar' } },
+  { aliases: [], id: 'c', name: 'carl', profile: { bio: '' } },
+];
+
+const testContacts = test.macro((t, expectedIds: string[]) => {
+  const matchingIds = filter(parse(t.title), contacts).map((contact) => {
+    return contact.id;
+  });
+
+  t.deepEqual(matchingIds, expectedIds);
+});
+
+test('name:/^$/', testContacts, ['a']);
+test('name:/^(bob)?$/', testContacts, ['a', 'b']);
+test('profile.bio:/^$/', testContacts, ['c']);
+test('aliases:/^$/', testContacts, ['b']);
+test('NOT name:/^$/', testContacts, ['b', 'c']);
+test('name:""', testContacts, []);
+
 // String ranges make ISO 8601 date/datetime and 24-hour time filtering work,
 // because for these canonical forms lexical order == chronological order.
 // https://github.com/gajus/liqe/issues/3

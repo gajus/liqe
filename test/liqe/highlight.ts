@@ -158,6 +158,35 @@ test(
   ],
 );
 
+test(
+  'matches regex (empty match)',
+  testQuery,
+  'name:/^$/',
+  {
+    name: '',
+  },
+  [
+    {
+      path: 'name',
+    },
+  ],
+);
+
+test(
+  'matches regex (empty match does not add a keyword)',
+  testQuery,
+  'name:/x*/ AND name:foo',
+  {
+    name: 'foo',
+  },
+  [
+    {
+      path: 'name',
+      query: /(foo)/,
+    },
+  ],
+);
+
 test.skip(
   'matches regex (multiple)',
   testQuery,
