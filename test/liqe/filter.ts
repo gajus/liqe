@@ -270,6 +270,18 @@ test('startTime:{"09:00" TO "17:00"}', testEvents, ['c']);
 
 // UTC date-times without milliseconds are accepted too, as long as both
 // boundaries share the same shape.
+test('excludes NaN from numeric ranges', (t) => {
+  const rows = [
+    { height: Number.NaN },
+    { height: 200 },
+    { height: 210 },
+    { height: 225 },
+  ];
+
+  t.deepEqual(filter(parse('height:[200 TO 225]'), rows), rows.slice(1));
+  t.deepEqual(filter(parse('height:{200 TO 225}'), rows), [rows[2]]);
+});
+
 test('accepts second-precision UTC date-time ranges', (t) => {
   const rows = [
     { id: 'x', ts: '2020-06-01T12:00:00Z' },
