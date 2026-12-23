@@ -3,6 +3,7 @@ import { type Range } from './types';
 export const testRange = (value: unknown, range: Range): boolean => {
   if (
     typeof value === 'number' &&
+    !Number.isNaN(value) &&
     typeof range.min === 'number' &&
     typeof range.max === 'number'
   ) {
