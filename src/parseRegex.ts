@@ -1,4 +1,4 @@
-const RegExpRule = /(\/?)(.+)\1([a-z]*)/;
+const RegExpRule = /(\/?)(.+)\1([a-z]*)/s;
 const FlagRule = /^(?!.*?(.).*?\1)[AJUXgimsux]+$/;
 
 export const parseRegex = (subject: string): RegExp => {
