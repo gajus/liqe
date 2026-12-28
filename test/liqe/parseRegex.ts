@@ -10,6 +10,7 @@ const testRule = test.macro((t, regex: RegExp) => {
 
 test('/foo/', testRule, /foo/);
 test('/foo/u', testRule, /foo/u);
+test('/foo/y', testRule, /foo/y);
 test('/foo', testRule, /\/foo/);
 test('foo/bar', testRule, /foo\/bar/);
 test('/foo/bar/', testRule, /foo\/bar/);

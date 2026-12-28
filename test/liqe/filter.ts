@@ -366,3 +366,11 @@ for (const query of unsupportedRangeQueries) {
     );
   });
 }
+
+test('name:/dav/d', testQuery, ['david']);
+
+test('a sticky regex matches every row from its start', (t) => {
+  const rows = [{ name: 'abc' }, { name: 'abd' }, { name: 'cab' }];
+
+  t.deepEqual(filter(parse('name:/ab/y'), rows), [rows[0], rows[1]]);
+});

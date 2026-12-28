@@ -16,6 +16,9 @@ const createRegexTest = (regexCache: RegExpCache, regex: string) => {
   }
 
   return (subject: string): false | string => {
+    // A sticky (`y`) regex starts at `lastIndex`, which the previous match moved.
+    rule.lastIndex = 0;
+
     return subject.match(rule)?.[0] ?? false;
   };
 };
