@@ -323,6 +323,29 @@ test('excludes NaN from numeric ranges', (t) => {
   t.deepEqual(filter(parse('height:{200 TO 225}'), rows), [rows[2]]);
 });
 
+test('does not match null and undefined as text', (t) => {
+  const rows = [
+    { nick: null },
+    { nick: undefined },
+    { nick: 'null and undefined are fine' },
+  ];
+
+  for (const query of [
+    'fine',
+    'nick:fine',
+    'nick:nul',
+    'nick:*',
+    'nick:/^[nu]/',
+    'nick:"null"',
+    'nick:"undefined"',
+  ]) {
+    t.deepEqual(filter(parse(query), rows), [rows[2]], query);
+  }
+
+  t.deepEqual(filter(parse('NOT fine'), rows), rows.slice(0, 2));
+  t.deepEqual(filter(parse('nick:null'), rows), [rows[0]]);
+});
+
 test('accepts second-precision UTC date-time ranges', (t) => {
   const rows = [
     { id: 'x', ts: '2020-06-01T12:00:00Z' },
