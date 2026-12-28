@@ -309,6 +309,26 @@ test(
 test('startTime:["09:00" TO "17:00"]', testEvents, ['b', 'c']);
 test('startTime:{"09:00" TO "17:00"}', testEvents, ['c']);
 
+// JavaScript numbers cannot hold these IDs exactly.
+test('matches every digit of a long integer', (t) => {
+  const rows = [
+    { id: '1234567890123456789' },
+    { id: '1234567890123456788' },
+    { id: '1234567890123456800' },
+  ];
+
+  t.deepEqual(filter(parse('id:1234567890123456789'), rows), [rows[0]]);
+  t.deepEqual(filter(parse('1234567890123456789'), rows), [rows[0]]);
+});
+
+test('compares numbers with a long integer', (t) => {
+  const rows = [{ size: 1 }, { size: 2e20 }];
+
+  t.deepEqual(filter(parse('size:>100000000000000000000'), rows), [rows[1]]);
+  t.deepEqual(filter(parse('size:<100000000000000000000'), rows), [rows[0]]);
+  t.deepEqual(filter(parse('size:200000000000000000001'), rows), [rows[1]]);
+});
+
 // UTC date-times without milliseconds are accepted too, as long as both
 // boundaries share the same shape.
 test('excludes NaN from numeric ranges', (t) => {

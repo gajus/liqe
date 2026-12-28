@@ -31,10 +31,20 @@ const createValueTest = (ast: LiqeQuery): InternalTest => {
 
   const expressionValue = expression.value;
 
+  // The parser keeps integers too long for a number as unquoted text.
+  const longInteger =
+    expression.type === 'LiteralExpression' &&
+    !expression.quoted &&
+    /^-?\d+$/u.test(String(expressionValue))
+      ? Number(expressionValue)
+      : null;
+
   if (ast.operator && ast.operator.operator !== ':') {
     const operator = ast.operator;
 
-    if (typeof expressionValue !== 'number') {
+    const comparisonValue = longInteger ?? expressionValue;
+
+    if (typeof comparisonValue !== 'number') {
       throw new TypeError('Expected a number.');
     }
 
@@ -43,7 +53,7 @@ const createValueTest = (ast: LiqeQuery): InternalTest => {
         return false;
       }
 
-      return testComparisonRange(expressionValue, value, operator.operator);
+      return testComparisonRange(comparisonValue, value, operator.operator);
     };
   } else if (typeof expressionValue === 'boolean') {
     return (value) => {
@@ -57,6 +67,10 @@ const createValueTest = (ast: LiqeQuery): InternalTest => {
     const testString = createStringTest({}, ast);
 
     return (value) => {
+      if (longInteger !== null && typeof value === 'number') {
+        return testString(String(value)) || value === longInteger;
+      }
+
       return testString(String(value));
     };
   }
