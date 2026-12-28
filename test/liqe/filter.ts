@@ -366,3 +366,10 @@ for (const query of unsupportedRangeQueries) {
     );
   });
 }
+
+test('wildcards match line breaks', (t) => {
+  const rows = [{ name: 'foo\nbar' }];
+
+  t.deepEqual(filter(parse('name:foo*bar'), rows), rows);
+  t.deepEqual(filter(parse('name:foo?bar'), rows), rows);
+});
