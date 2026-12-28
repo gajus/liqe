@@ -80,6 +80,18 @@ test('name:"da"', testQuery, ['david']);
 test('name:"david"', testQuery, ['david']);
 test('name:David', testQuery, ['david']);
 
+test('matches a quoted line break without matching a space', (t) => {
+  const rows = [{ text: 'one\ntwo' }, { text: 'one two' }];
+
+  t.deepEqual(filter(parse('text:"one\\ntwo"'), rows), [rows[0]]);
+});
+
+test('keeps a slash before a quoted line break in the search text', (t) => {
+  const rows = [{ text: 'path/to\nfile' }, { text: 'path/to' }];
+
+  t.deepEqual(filter(parse('text:"path/to\\nfile"'), rows), [rows[0]]);
+});
+
 test('name:D*d', testQuery, ['david']);
 test('name:*avid', testQuery, ['david']);
 test('name:a*d', testQuery, ['david']);
