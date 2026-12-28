@@ -36,6 +36,15 @@ function id(d: any[]): any {
   return d[0];
 }
 
+// A number cannot hold every digit of a long integer, such as a 19-digit ID, so keep those as text.
+const parseDecimal = (source: string): number | string => {
+  const value = Number(source);
+
+  return Number.isInteger(value) && !Number.isSafeInteger(value)
+    ? source
+    : value;
+};
+
 const grammar: Grammar = {
   Lexer: undefined,
   ParserRules: [
@@ -545,7 +554,7 @@ const grammar: Grammar = {
           location: { end: start + data[0].length, start },
           quoted: false,
           type: 'LiteralExpression',
-          value: Number(data[0]),
+          value: parseDecimal(data[0]),
         },
         type: 'Tag',
       }),

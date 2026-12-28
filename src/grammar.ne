@@ -1,5 +1,14 @@
 @preprocessor typescript
 
+@{%
+// A number cannot hold every digit of a long integer, such as a 19-digit ID, so keep those as text.
+const parseDecimal = (source: string): number | string => {
+  const value = Number(source);
+
+  return Number.isInteger(value) && !Number.isSafeInteger(value) ? source : value;
+};
+%}
+
 main -> _ logical_expression _ {% (data) => data[1] %}
 
 # Whitespace: `_` is optional, `__` is mandatory.
@@ -200,7 +209,7 @@ field ->
   | dqstring {% (data, start) => ({type: 'LiteralExpression', name: data[0].value, quoted: true, quotes: 'double', location: {start, end: start + data[0].length}}) %}
 
 expression ->
-    decimal {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data[0].length}, type: 'LiteralExpression', quoted: false, value: Number(data[0])}}) %}
+    decimal {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data[0].length}, type: 'LiteralExpression', quoted: false, value: parseDecimal(data[0])}}) %}
   | regex {% (data, start) => ({type: 'Tag', expression: {location: {start, end: start + data.join('').length}, type: 'RegexExpression', value: data.join('')}}) %}
   | range {% (data) => data[0] %}
   | unquoted_value {% (data, start, reject) => {

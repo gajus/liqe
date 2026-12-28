@@ -78,6 +78,10 @@ test('(foo:1.50)', (t) => {
 
 test('foo:>=123', testQuery);
 
+test('foo:1234567890123456789', testQuery);
+
+test('foo:>=1234567890123456789', testQuery);
+
 test('foo:true', testQuery);
 
 test('foo:false', testQuery);
