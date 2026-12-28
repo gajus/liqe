@@ -114,7 +114,7 @@ one_op_logical_expression ->
 
 post_one_op_logical_expression ->
     __ one_op_logical_expression {% d => d[1] %}
-  | parentheses_open _ one_op_logical_expression _ parentheses_close {% d => ({location: {start: d[0].location, end: d[4].location + 1, },type: 'ParenthesizedExpression', expression: d[2]}) %}
+  | parentheses_open _ one_op_logical_expression _ parentheses_close {% d => ({location: {start: d[0].location.start, end: d[4].location.start + 1, },type: 'ParenthesizedExpression', expression: d[2]}) %}
 
 parentheses_open ->
   "(" {% (data, start) => ({location: {start}}) %}
