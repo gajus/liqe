@@ -112,7 +112,8 @@ const testValue = (
 
   const result = ast.test(value);
 
-  if (result) {
+  // A regex can match an empty string, e.g. `/^$/`.
+  if (result || (result === '' && ast.expression.type === 'RegexExpression')) {
     highlights.push({
       ...(typeof result === 'string' && { keyword: result }),
       path: path.join('.'),
