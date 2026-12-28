@@ -57,6 +57,10 @@ const createValueTest = (ast: LiqeQuery): InternalTest => {
     const testString = createStringTest({}, ast);
 
     return (value) => {
+      if (value === null || value === undefined) {
+        return false;
+      }
+
       return testString(String(value));
     };
   }
