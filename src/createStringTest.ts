@@ -47,7 +47,7 @@ export const createStringTest = (regexCache: RegExpCache, ast: LiqeQuery) => {
   ) {
     return createRegexTest(
       regexCache,
-      String(convertWildcardToRegex(value)) + 'ui',
+      String(convertWildcardToRegex(value)) + 'uis',
     );
   } else {
     return createRegexTest(
