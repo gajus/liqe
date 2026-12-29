@@ -22,6 +22,19 @@ test('error describes offset', (t) => {
   t.is(error.column, 5);
 });
 
+test('an incomplete query throws SyntaxError at its end', (t) => {
+  for (const query of ['(foo', 'foo AND', 'foo:"bar', 'NOT', 'foo:[1 TO']) {
+    const error = t.throws<SyntaxError>(() => {
+      parse(query);
+    })!;
+
+    t.true(error instanceof SyntaxError, query);
+    t.is(error.offset, query.length);
+    t.is(error.line, 1);
+    t.is(error.column, query.length + 1);
+  }
+});
+
 test('a quoted string with escapes ends at its closing quote', (t) => {
   const ast = parse('"a\\"b":"c\\u0041d"');
 
