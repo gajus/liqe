@@ -271,6 +271,10 @@ startTime:["09:00" TO "17:00"]
 
 Only these canonical, big-endian formats are accepted, because that is what makes lexical ordering equal chronological ordering. A range whose boundaries are anything else — free text, `DD-MM-YYYY`, timezone offsets, lowercase `z`, or mismatched precision — throws a `TypeError`.
 
+Use an unquoted `*` to leave either end of a range open. Only the bracket at the other end affects the comparison. For example, `height:[* TO 200]` includes 200, `height:{100 TO *]` excludes 100, and `created:[* TO "2025-01-01"}` matches dates before January 1, 2025. A quoted `"*"` is a string and fails date/time validation.
+
+`field:[* TO *]` and `field:{* TO *}` test whether the field has a value other than `null` or `undefined`. This includes `false`, `0`, empty strings, and `NaN`. For arrays and objects, at least one nested value must match.
+
 ### Wildcard matching
 
 Search for any word that starts with "foo" in the `name` field.

@@ -105,11 +105,14 @@ export type ParserAst =
   | UnaryOperatorToken;
 
 export type Range = {
-  max: number | string;
+  max: RangeBound;
   maxInclusive: boolean;
-  min: number | string;
+  min: RangeBound;
   minInclusive: boolean;
 };
+
+// An unquoted * is unbounded. Quoted bounds always remain strings.
+export type RangeBound = null | number | string;
 
 export type RangeExpressionToken = {
   location: TokenLocation;

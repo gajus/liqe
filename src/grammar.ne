@@ -266,13 +266,14 @@ range_close ->
   "]" {% (data, start) => ({location: {start}, inclusive: true}) %}
   | "}" {% (data, start) => ({location: {start}, inclusive: false}) %}
 
-# Range boundaries can be numeric (decimal) or a quoted string. Quoted-string
+# Only an unquoted * denotes an unbounded endpoint. Quoted-string
 # boundaries are compared lexically, which makes ISO 8601 date/datetime and other
 # canonically-ordered string ranges work. See https://github.com/gajus/liqe/issues/3
 range_value ->
     decimal  {% (data) => Number(data[0]) %}
   | dqstring {% (data) => data[0].value %}
   | sqstring {% (data) => data[0].value %}
+  | "*"      {% () => null %}
 
 comparison_operator ->
     (

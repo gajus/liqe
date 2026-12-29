@@ -176,6 +176,19 @@ test('{1 TO 2}', testQuery);
 
 test('foo:[1 TO 2]', testQuery);
 
+test('foo:[* TO 1000]', testQuery);
+test('foo:{* TO 1000}', testQuery);
+test('foo:[* TO 1000}', testQuery);
+test('foo:{* TO 1000]', testQuery);
+test('foo:[1000 TO *]', testQuery);
+test('foo:{1000 TO *}', testQuery);
+test('foo:[* TO *]', testQuery);
+test('foo:{* TO *}', testQuery);
+test('foo:["*" TO *]', testQuery);
+test('date:[* TO "2025-01-01"]', testQuery);
+test('date:{"2025-01-01" TO *}', testQuery);
+test('([* TO 0] OR foo:{0 TO *])', testQuery);
+
 test('foo:[1 TO 2] AND bar:baz', testQuery);
 
 test('foo:[1 TO 2] bar:baz', testQuery);

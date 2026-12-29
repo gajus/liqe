@@ -235,6 +235,14 @@ test(
 );
 
 test(
+  'highlights only matching paths for unbounded ranges',
+  testQuery,
+  'scores:[* TO 5] AND active:[* TO *]',
+  { active: false, scores: [7, null, 5, 1] },
+  [{ path: 'scores.2' }, { path: 'scores.3' }, { path: 'active' }],
+);
+
+test(
   'matches boolean',
   testQuery,
   'member:false',

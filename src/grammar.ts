@@ -702,6 +702,11 @@ const grammar: Grammar = {
       symbols: ['sqstring'],
     },
     {
+      name: 'range_value',
+      postprocess: () => null,
+      symbols: [{ literal: '*' }],
+    },
+    {
       name: 'comparison_operator$subexpression$1',
       symbols: [{ literal: ':' }],
     },
