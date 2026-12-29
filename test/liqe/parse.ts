@@ -2858,6 +2858,36 @@ test('foo:[1 TO 2]', testQuery, {
   type: 'Tag',
 });
 
+test('an unbounded endpoint preserves the brackets and source spans', (t) => {
+  const ast = parse('foo:{* TO 1000]');
+
+  if (ast.type !== 'Tag') {
+    throw new Error('Expected a tag.');
+  }
+
+  t.deepEqual(ast.location, { end: 15, start: 0 });
+  t.deepEqual(ast.expression, {
+    location: { end: 15, start: 4 },
+    range: { max: 1_000, maxInclusive: true, min: null, minInclusive: false },
+    type: 'RangeExpression',
+  });
+});
+
+test('only unquoted stars become null range bounds', (t) => {
+  const ast = parse("['*' TO *]");
+
+  if (ast.type !== 'Tag' || ast.expression.type !== 'RangeExpression') {
+    throw new Error('Expected a range expression.');
+  }
+
+  t.deepEqual(ast.expression.range, {
+    max: null,
+    maxInclusive: true,
+    min: '*',
+    minInclusive: true,
+  });
+});
+
 test('{1 TO 2]', testQuery, {
   expression: {
     location: {

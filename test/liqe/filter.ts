@@ -113,6 +113,69 @@ test('height:[200 TO 225]', testQuery, ['robert', 'noah']);
 test('height:[200 TO 225}', testQuery, ['robert']);
 test('height:{220 TO 225}', testQuery, []);
 
+test('NOT height:[* TO 200]', testQuery, ['robert', 'noah']);
+test('-height:[* TO 200]', testQuery, ['robert', 'noah']);
+test('height:[* TO 150] OR height:[225 TO *]', testQuery, ['foo bar', 'noah']);
+test('height:[* TO 225] AND balance:[0 TO *]', testQuery, ['noah']);
+
+test('one-sided numeric ranges match the corresponding comparisons', (t) => {
+  const rows = [
+    Number.NEGATIVE_INFINITY,
+    -10,
+    -0,
+    0,
+    3.14,
+    Number.POSITIVE_INFINITY,
+    Number.NaN,
+    '0',
+    false,
+    null,
+    undefined,
+    {},
+    [],
+  ].map((value) => ({ value }));
+
+  for (const [range, comparison] of [
+    ['[* TO 0]', '<=0'],
+    ['{* TO 0]', '<=0'],
+    ['[* TO 0}', '<0'],
+    ['{* TO 0}', '<0'],
+    ['[-10 TO *]', '>=-10'],
+    ['[-10 TO *}', '>=-10'],
+    ['{-10 TO *]', '>-10'],
+    ['{-10 TO *}', '>-10'],
+  ]) {
+    t.deepEqual(
+      filter(parse('value:' + range), rows),
+      filter(parse('value:' + comparison), rows),
+      range,
+    );
+  }
+});
+
+test('two unbounded endpoints match any non-null, defined leaf', (t) => {
+  const present = [
+    { value: 0 },
+    { value: false },
+    { value: '' },
+    { value: Number.NaN },
+    { value: [null, 'text'] },
+    { value: { nested: true } },
+  ];
+  const rows = [
+    ...present,
+    {},
+    { value: null },
+    { value: undefined },
+    { value: [] },
+    { value: {} },
+    { value: [null, undefined] },
+  ];
+
+  t.deepEqual(filter(parse('value:[* TO *]'), rows), present);
+  t.deepEqual(filter(parse('value:{* TO *}'), rows), present);
+});
+
 test('NOT David', testQuery, [
   'john',
   'mike',
@@ -297,6 +360,28 @@ test('date:["2020-01-01" TO "2020-12-31"]', testEvents, ['b', 'c']);
 test('date:{"2019-06-15" TO "2021-12-25"}', testEvents, ['b', 'c']);
 test('date:["2020-03-15" TO "2020-11-30"}', testEvents, ['b']);
 test('date:{"2019-06-15" TO "2020-11-30"]', testEvents, ['b', 'c']);
+test('date:[* TO "2020-03-15"]', testEvents, ['a', 'b']);
+test('date:{"2020-03-15" TO *}', testEvents, ['c', 'd']);
+test('timestamp:{"2020-03-15T09:00:00.000Z" TO *}', testEvents, ['c', 'd']);
+test('startTime:[* TO "14:15"}', testEvents, ['a', 'b']);
+
+test('one-sided date ranges compare only strings, lexically', (t) => {
+  const rows = [
+    { date: '2025-01-01' },
+    { date: 'later' },
+    { date: 0 },
+    { date: false },
+    { date: null },
+    { date: undefined },
+    { date: {} },
+  ];
+
+  t.deepEqual(
+    filter(parse('date:["2025-01-01" TO *]'), rows),
+    rows.slice(0, 2),
+  );
+  t.deepEqual(filter(parse('date:[* TO "2025-01-01"]'), rows), [rows[0]]);
+});
 
 // Full ISO 8601 datetime (single-timezone, fixed-precision).
 test(
@@ -342,6 +427,10 @@ test('accepts second-precision UTC date-time ranges', (t) => {
 // Ranges whose boundaries are not a supported, consistent date/time format
 // throw a TypeError rather than returning a silently-wrong lexical result.
 const unsupportedRangeQueries = [
+  'date:[* TO "abc"]',
+  'date:["01-02-2025" TO *]',
+  'date:[* TO "*"]',
+  "date:['*' TO *]",
   // Free-text boundaries are not a date/time format.
   'name:["a" TO "e"]',
   // Lowercase "z" is not valid ISO 8601 (UTC must be uppercase "Z").
@@ -362,7 +451,11 @@ for (const query of unsupportedRangeQueries) {
       () => {
         return filter(parse(query), events);
       },
-      { instanceOf: TypeError },
+      {
+        instanceOf: TypeError,
+        message:
+          'Expected a number, ISO 8601 date, UTC date-time, or 24-hour time.',
+      },
     );
   });
 }

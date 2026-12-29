@@ -1,4 +1,4 @@
-import { type ExpressionToken, type LiqeQuery } from './types';
+import { type ExpressionToken, type LiqeQuery, type RangeBound } from './types';
 
 const quote = (value: string, quotes: 'double' | 'single') => {
   // The parser reads \\ as a backslash, \n as a line feed and \" or \' as the quote (a raw line feed ends the string)
@@ -32,7 +32,11 @@ const serializeExpression = (expression: ExpressionToken) => {
     const { max, maxInclusive, min, minInclusive } = expression.range;
 
     // The parser reads string bounds only when quoted. The AST does not keep the quote style.
-    const bound = (value: number | string) => {
+    const bound = (value: RangeBound) => {
+      if (value === null) {
+        return '*';
+      }
+
       return typeof value === 'string' ? quote(value, 'double') : value;
     };
 

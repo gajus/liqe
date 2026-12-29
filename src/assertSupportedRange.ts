@@ -51,6 +51,16 @@ const detectRangeStringFormat = (
 export const assertSupportedRange = (range: Range): void => {
   const { max, min } = range;
 
+  if (min === null || max === null) {
+    const bound = min ?? max;
+
+    if (typeof bound === 'string' && !detectRangeStringFormat(bound)) {
+      throw new TypeError(RANGE_ERROR_MESSAGE);
+    }
+
+    return;
+  }
+
   if (typeof min === 'number' && typeof max === 'number') {
     return;
   }

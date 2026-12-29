@@ -1,57 +1,25 @@
 import { type Range } from './types';
 
 export const testRange = (value: unknown, range: Range): boolean => {
-  if (
-    typeof value === 'number' &&
-    !Number.isNaN(value) &&
-    typeof range.min === 'number' &&
-    typeof range.max === 'number'
-  ) {
-    if (value < range.min) {
-      return false;
-    }
+  const { max, maxInclusive, min, minInclusive } = range;
 
-    if (value === range.min && !range.minInclusive) {
-      return false;
-    }
-
-    if (value > range.max) {
-      return false;
-    }
-
-    if (value === range.max && !range.maxInclusive) {
-      return false;
-    }
-
-    return true;
+  // With neither bound, test for an existing value at the current path.
+  if (min === null && max === null) {
+    return value !== null && value !== undefined;
   }
 
-  // Non-numeric (string) ranges are compared lexically. This makes ISO 8601
-  // date/datetime ranges and other canonically-ordered string ranges work.
-  // https://github.com/gajus/liqe/issues/3
+  // Compare strings lexically, without coercing between strings and numbers.
   if (
-    typeof value === 'string' &&
-    typeof range.min === 'string' &&
-    typeof range.max === 'string'
+    (typeof value !== 'number' && typeof value !== 'string') ||
+    (min !== null && typeof value !== typeof min) ||
+    (max !== null && typeof value !== typeof max)
   ) {
-    if (value < range.min) {
-      return false;
-    }
-
-    if (value === range.min && !range.minInclusive) {
-      return false;
-    }
-
-    if (value > range.max) {
-      return false;
-    }
-
-    if (value === range.max && !range.maxInclusive) {
-      return false;
-    }
-
-    return true;
+    return false;
   }
 
-  return false;
+  // NaN fails every comparison against a bound.
+  return (
+    (min === null || (minInclusive ? value >= min : value > min)) &&
+    (max === null || (maxInclusive ? value <= max : value < max))
+  );
 };
