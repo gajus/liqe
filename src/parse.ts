@@ -48,7 +48,16 @@ export const parse = (query: string): LiqeQuery => {
   }
 
   if (results.length === 0) {
-    throw new Error('Found no parsings.');
+    // The query ends before it is complete, e.g. `a AND` or `a:"b`.
+    const lines = query.split('\n');
+    const column = lines[lines.length - 1].length + 1;
+
+    throw new SyntaxError(
+      `Syntax error at line ${lines.length} column ${column}`,
+      query.length,
+      lines.length,
+      column,
+    );
   }
 
   if (results.length > 1) {
