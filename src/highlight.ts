@@ -48,7 +48,7 @@ export const highlight = <T extends Object>(
           '(' +
             aggregatedHighlight.keywords
               .map((keyword) => {
-                return escapeRegexString(keyword.trim());
+                return escapeRegexString(keyword);
               })
               .join('|') +
             ')',

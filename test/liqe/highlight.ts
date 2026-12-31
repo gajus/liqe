@@ -159,6 +159,36 @@ test(
 );
 
 test(
+  'keeps spaces around a quoted phrase',
+  testQuery,
+  'name:" cat "',
+  {
+    name: 'catalog cat food',
+  },
+  [
+    {
+      path: 'name',
+      query: /( cat )/,
+    },
+  ],
+);
+
+test(
+  'keeps a whitespace match from becoming an empty alternative',
+  testQuery,
+  'name:/\\s+/ OR name:food',
+  {
+    name: 'cat food',
+  },
+  [
+    {
+      path: 'name',
+      query: /( |food)/,
+    },
+  ],
+);
+
+test(
   'matches regex (empty match)',
   testQuery,
   'name:/^$/',
